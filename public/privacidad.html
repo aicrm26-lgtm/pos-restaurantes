@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de tratamiento de datos · {{PLATFORM}}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f2a22;--ink:#0d1714;--mut:#5d6b66;--line:#e8e4d9}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fbfaf6;color:var(--ink);line-height:1.65}
+header{background:var(--g);color:#fff;padding:34px 20px 50px}
+header .w,main{max-width:820px;margin:0 auto}
+header a{color:#c6f432;text-decoration:none;font-size:14px}
+h1{font-size:clamp(28px,4.5vw,40px);letter-spacing:-1px;margin:14px 0 6px;line-height:1.1}
+header p{color:#cfe0d8;margin:0;font-size:14px}
+main{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px 34px;margin-top:-28px;margin-bottom:40px}
+h2{font-size:19px;margin:28px 0 8px;color:var(--g)}
+p,li{font-size:15px;color:#24302c}
+ul{padding-left:22px}
+.note{background:#f4f8ec;border:1px solid #dbe9c4;border-radius:12px;padding:12px 16px;font-size:14px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 20px 30px}
+@media(max-width:600px){main{padding:22px 18px;border-radius:0;border-left:0;border-right:0}}
+</style>
+</head><body>
+<header><div class="w"><a href="/">← {{PLATFORM}}</a><h1>Política de tratamiento de datos personales</h1><p>Ley 1581 de 2012 y Decreto 1074 de 2015 · Última actualización: {{FECHA_LEGAL}}</p></div></header>
+<main>
+<h2>1. Responsable</h2>
+<p><b>{{LEGAL_NAME}}</b>{{LEGAL_ID}}, que opera <b>{{PLATFORM}}</b>. Contacto para temas de datos personales: {{LEGAL_CONTACT}}.</p>
+
+<h2>2. Qué datos tratamos y en qué calidad</h2>
+<ul>
+<li><b>Como Responsable</b>, tratamos los datos de los titulares de las cuentas: nombre o razón social, NIT o cédula, correo, celular y ciudad del restaurante, y datos técnicos de uso (dirección IP, fechas de acceso).</li>
+<li><b>Como Encargado</b>, por cuenta de cada restaurante, tratamos los datos que este registra: nombre, documento, cargo, celular, tipo de pago y valor de salario u hora de sus empleados; horas de entrada y salida; y los datos de sus ventas. El restaurante es el Responsable de esos datos y debe contar con la autorización de sus titulares.</li>
+<li>Los PIN se guardan cifrados (con hash) y nadie, ni siquiera el Proveedor, puede leerlos.</li>
+</ul>
+
+<h2>3. Para qué usamos los datos</h2>
+<ul>
+<li>Crear y administrar la cuenta y prestar el Servicio: pedidos, inventario, nómina estimada, reportes y asistente de IA.</li>
+<li>Comunicarnos con el titular de la cuenta sobre el Servicio, la facturación, el soporte y los cambios.</li>
+<li>Seguridad, prevención de fraude y cumplimiento de obligaciones legales.</li>
+<li>Estadísticas agregadas y anónimas para mejorar el Servicio.</li>
+</ul>
+<p>No vendemos datos personales ni los usamos para publicidad de terceros.</p>
+
+<h2>4. Terceros y transferencia internacional</h2>
+<p>Para prestar el Servicio usamos proveedores que pueden estar fuera de Colombia, con obligaciones de confidencialidad y seguridad:</p>
+<ul>
+<li><b>Render</b> (Estados Unidos): alojamiento de la aplicación y de la base de datos.</li>
+<li><b>Anthropic</b> (Estados Unidos): procesa las consultas al asistente de IA. Solo se envían cuando un administrador usa la IA, e incluyen los datos de gestión necesarios para responder (ventas, inventario, nombres y horas del equipo).</li>
+</ul>
+<p>Al aceptar esta política, el titular autoriza esta transmisión o transferencia internacional.</p>
+
+<h2>5. Derechos de los titulares</h2>
+<p>Como titular puedes: conocer, actualizar y rectificar tus datos; pedir prueba de la autorización; ser informado del uso que se les da; revocar la autorización o pedir que se eliminen cuando no haya un deber legal o contractual de conservarlos; acceder gratis a tus datos; y presentar quejas ante la Superintendencia de Industria y Comercio (SIC).</p>
+<p>Si eres empleado o cliente de un restaurante, dirige primero tu solicitud a ese restaurante, que es el Responsable. Nosotros le ayudaremos a atenderla.</p>
+
+<h2>6. Cómo ejercer tus derechos</h2>
+<p>Escribe a {{LEGAL_CONTACT}} indicando tu nombre, documento, lo que solicitas y un medio de respuesta. Las <b>consultas</b> se responden en máximo 10 días hábiles y los <b>reclamos</b> en máximo 15 días hábiles, prorrogables según la ley.</p>
+
+<h2>7. Seguridad y conservación</h2>
+<p>Usamos conexiones cifradas (HTTPS), PIN cifrados, separación de datos por restaurante y copias de seguridad. Conservamos los datos mientras la cuenta esté activa y durante el tiempo necesario para cumplir obligaciones legales. Después, se eliminan o se anonimizan.</p>
+
+<h2>8. Vigencia y cambios</h2>
+<p>Esta política rige desde su publicación. Los cambios importantes se informarán a los titulares de las cuentas por los medios de contacto registrados.</p>
+<p class="note">Este documento es una base general. Recomendamos que un abogado lo revise y, si corresponde, registrar las bases de datos en el Registro Nacional de Bases de Datos (RNBD) de la SIC.</p>
+</main>
+<footer>{{PLATFORM}} by Zuppy · <a href="/terminos">Términos y condiciones</a></footer>
+</body></html>

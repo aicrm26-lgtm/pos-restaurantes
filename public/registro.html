@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registra tu restaurante · {{PLATFORM}}</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2f4a40;--cream:#f3ead9;--paper:#fbf8f2;--gold:#a8925e;--ink:#1f2a25;--mut:#6b746f;--line:#e5dccb;--red:#b4483a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:var(--g);color:#fff;padding:40px 20px 70px;text-align:center}
+header a{color:#d8e3dd;font-size:14px;text-decoration:none}
+h1{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,42px);margin:14px 0 8px}
+header p{color:#d8e3dd;margin:0;font-size:16px}
+main{max-width:720px;margin:-45px auto 40px;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}
+.card h2{font-size:16px;color:var(--g);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px;font-weight:500}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
+.pre{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pre span{background:var(--cream);color:var(--mut);padding:11px 10px;font-size:14px;white-space:nowrap}
+.pre input{border:0;border-radius:0}
+.nitrow{display:flex;gap:8px}.nitrow input:first-child{flex:1}.nitrow input:last-child{width:64px;text-align:center;background:var(--cream)}
+.help{font-size:12.5px;color:var(--mut);margin-top:5px;min-height:16px}
+.help.ok{color:#2e7d4f}.help.bad{color:var(--red)}
+.acc{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;margin:6px 4px 0}.acc input{width:20px;height:20px;margin-top:1px;accent-color:var(--g);flex:none}.acc a{color:var(--g);font-weight:600}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button{width:100%;border:0;background:var(--g);color:#fff;font:inherit;font-weight:600;font-size:16px;padding:14px;border-radius:12px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#err{color:var(--red);font-size:14px;margin:10px 0;min-height:18px;text-align:center}
+.done{text-align:center}.done h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--g)}
+.done .url{display:inline-block;background:var(--cream);padding:10px 16px;border-radius:10px;font-weight:600;margin:10px 0 18px;word-break:break-all}
+.done a.btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:12px}
+.note{font-size:12.5px;color:var(--mut);text-align:center;margin-top:12px;line-height:1.5}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← Volver al inicio</a>
+  <h1>Registra tu restaurante</h1>
+  <p>En 2 minutos tienes tu POS listo para tomar pedidos.</p>
+  <p style="font-size:12px;letter-spacing:.6px;opacity:.7;margin-top:8px">by <b>Zuppy</b></p>
+</header>
+<main>
+<form id="f" novalidate>
+  <div class="card"><h2>1. Tu negocio</h2>
+    <div class="grid">
+      <div class="full"><label>Nombre del restaurante *</label><input name="name" id="name" required maxlength="80" placeholder="Ej: La Brasa de Don Pepe"></div>
+      <div class="full"><label>Código de acceso (tu dirección web) *</label>
+        <div class="pre"><span id="host"></span><input name="slug" id="slug" required maxlength="40" autocapitalize="none" autocomplete="off" placeholder="labrasa"></div>
+        <div class="help" id="slugHelp">Minúsculas, números y guiones. Tu equipo entrará con este código.</div></div>
+      <div><label>Ciudad</label><input name="ciudad" maxlength="60" placeholder="Medellín"></div>
+      <div><label>Número de mesas</label><input name="mesas" type="number" min="1" max="80" value="8"></div>
+    </div>
+  </div>
+  <div class="card"><h2>2. Datos tributarios (RUT)</h2>
+    <div class="grid">
+      <div><label>Tipo de persona *</label><select name="tipoPersona" id="tp"><option value="natural">Persona natural (cédula)</option><option value="juridica">Persona jurídica (NIT)</option></select></div>
+      <div><label>Régimen *</label><select name="regimen"><option value="no_responsable">No responsable de IVA/INC</option><option value="simple">Régimen Simple (SIMPLE)</option><option value="ordinario">Régimen Ordinario</option></select></div>
+      <div class="full"><label id="nitLbl">Cédula *</label>
+        <div class="nitrow"><input name="nit" id="nit" inputmode="numeric" maxlength="10" required placeholder="Sin dígito de verificación"><input id="dv" readonly tabindex="-1" placeholder="DV" aria-label="Dígito de verificación"></div>
+        <div class="help">El dígito de verificación (DV) se calcula solo.</div></div>
+      <div class="full"><label>Razón social o nombre del titular</label><input name="razonSocial" maxlength="120" placeholder="Como aparece en el RUT"></div>
+    </div>
+  </div>
+  <div class="card"><h2>3. Contacto y acceso</h2>
+    <div class="grid">
+      <div><label>Correo *</label><input name="email" type="email" required maxlength="120" placeholder="tucorreo@ejemplo.com"></div>
+      <div><label>Celular / WhatsApp</label><input name="telefono" inputmode="tel" maxlength="20" placeholder="300 123 4567"></div>
+      <div><label>PIN administrador * (4-8 dígitos)</label><input name="pinAdmin" type="password" inputmode="numeric" maxlength="8" required autocomplete="new-password"></div>
+      <div><label>PIN operador * (meseros, cocina, caja)</label><input name="pinOp" type="password" inputmode="numeric" maxlength="8" required autocomplete="new-password"></div>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Sitio web</label><input name="website" tabindex="-1" autocomplete="off"></div>
+  </div>
+  <label class="acc"><input type="checkbox" name="acepta" id="acepta" required> <span>Acepto los <a href="/terminos" target="_blank">términos y condiciones</a> y autorizo el tratamiento de mis datos según la <a href="/privacidad" target="_blank">política de datos personales</a>.</span></label>
+  <div id="err"></div>
+  <button id="btn">Crear mi restaurante</button>
+  <p class="note">Este POS genera reportes de soporte; la facturación electrónica y la declaración ante la DIAN se hacen con tu contador o un software autorizado.</p>
+</form>
+<div class="card done" id="done" hidden>
+  <h2>¡Listo! 🎉</h2>
+  <p>Tu restaurante <b id="dName"></b> ya está creado. Guarda esta dirección y compártela con tu equipo:</p>
+  <div class="url" id="dUrl"></div><br>
+  <a class="btn" id="dGo" href="/">Entrar a mi POS</a>
+  <p class="note">Entra como <b>Administrador</b> con tu PIN para crear tu carta, mesas e inventario. Tu equipo entra como <b>Operador</b>.</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('host').textContent=location.host+'/';
+const slugify=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+let slugTouched=false,chk;
+$('name').addEventListener('input',()=>{if(!slugTouched){$('slug').value=slugify($('name').value);check()}});
+$('slug').addEventListener('input',()=>{slugTouched=true;$('slug').value=$('slug').value.toLowerCase().replace(/[^a-z0-9-]/g,'');check()});
+function check(){
+  clearTimeout(chk);const s=$('slug').value,h=$('slugHelp');
+  if(!s){h.className='help';h.textContent='Minúsculas, números y guiones. Tu equipo entrará con este código.';return}
+  if(!/^[a-z0-9][a-z0-9-]{1,39}$/.test(s)){h.className='help bad';h.textContent='Mínimo 2 caracteres; empieza con letra o número.';return}
+  chk=setTimeout(async()=>{try{const r=await fetch('/api/registro/disponible/'+encodeURIComponent(s)).then(r=>r.json());
+    if($('slug').value!==s)return;h.className='help '+(r.ok?'ok':'bad');h.textContent=r.ok?'✓ Disponible: '+location.host+'/'+s:'Ese código ya está en uso, prueba otro.'}catch(e){}},350);
+}
+function dv(n){const w=[3,7,13,17,19,23,29,37,41,43,47,53,59,67,71];let s=0;n.split('').reverse().forEach((c,i)=>s+=Number(c)*w[i]);const r=s%11;return r>1?11-r:r}
+$('nit').addEventListener('input',()=>{$('nit').value=$('nit').value.replace(/\D/g,'');$('dv').value=$('nit').value.length>=5?dv($('nit').value):''});
+$('tp').addEventListener('change',()=>{$('nitLbl').textContent=$('tp').value==='juridica'?'NIT *':'Cédula *'});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();$('err').textContent='';const fd=Object.fromEntries(new FormData(e.target));fd.acepta=$('acepta').checked;
+  $('btn').disabled=true;$('btn').textContent='Creando…';
+  try{
+    const r=await fetch('/api/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fd)});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo registrar');
+    $('f').hidden=true;$('done').hidden=false;$('dName').textContent=fd.name;$('dUrl').textContent=location.host+j.url;$('dGo').href=j.url;scrollTo(0,0);
+  }catch(err){$('err').textContent=err.message}
+  finally{$('btn').disabled=false;$('btn').textContent='Crear mi restaurante'}
+});
+</script>
+</body>
+</html>

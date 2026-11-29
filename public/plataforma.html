@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plataforma · Restaurantes</title>
+<style>
+:root{--g:#2f4a40;--paper:#fbf8f2;--line:#e5dccb;--mut:#6b746f;--red:#b4483a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:#1f2a25}
+header{background:var(--g);color:#fff;padding:16px 22px;font-weight:700;font-size:18px}
+main{max-width:980px;margin:0 auto;padding:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px}
+input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:140px}
+button{border:0;background:var(--g);color:#fff;font:inherit;font-weight:600;padding:10px 16px;border-radius:9px;cursor:pointer}
+button.ghost{background:#fff;color:var(--g);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:12px}
+.n{text-align:right}#msg{font-size:14px;margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+<header>Plataforma POS · Administración de restaurantes <span style="font-weight:500;font-size:12px;opacity:.7">by Zuppy</span></header>
+<main>
+<div class="card" id="keybox"><label>Clave de plataforma (variable PLATFORM_KEY en Render)</label><div class="row"><div><input id="key" type="password" autocomplete="off"></div><button id="enter">Entrar</button></div></div>
+<div id="panel" hidden>
+  <div class="card"><b>Nuevo restaurante</b>
+    <form id="nuevo" class="row" style="margin-top:12px">
+      <div><label>Código (URL)</label><input name="slug" placeholder="ej: donpepe" required pattern="[a-z0-9][a-z0-9-]{1,39}"></div>
+      <div><label>Nombre</label><input name="name" required></div>
+      <div style="max-width:110px"><label>Mesas</label><input name="mesas" type="number" value="8"></div>
+      <div style="max-width:140px"><label>PIN admin</label><input name="pinAdmin" inputmode="numeric" required pattern="\d{4,8}"></div>
+      <div style="max-width:140px"><label>PIN operador</label><input name="pinOp" inputmode="numeric" required pattern="\d{4,8}"></div>
+      <button>Crear</button>
+    </form><div id="msg"></div>
+  </div>
+  <div class="card"><b>Restaurantes</b><table id="list" style="margin-top:10px"></table></div>
+</div>
+</main>
+<script>
+let KEY='';try{KEY=sessionStorage.getItem('pk')||''}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-CO');
+async function call(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json','x-platform-key':KEY},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+async function load(){
+  try{const rows=await call('GET','/api/platform/restaurants');
+    document.getElementById('keybox').hidden=true;document.getElementById('panel').hidden=false;
+    document.getElementById('list').innerHTML='<tr><th>Restaurante</th><th>NIT</th><th>Contacto</th><th>URL</th><th class="n">Ventas</th><th class="n">Últimos 30 días</th><th>Estado</th></tr>'+rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.empresa&&r.empresa.nit?esc(r.empresa.nit+'-'+r.empresa.dv):'—'}</td><td class="small">${r.empresa&&r.empresa.email?esc(r.empresa.email)+'<br>'+esc(r.empresa.telefono||''):'—'}</td><td><a href="/${esc(r.slug)}" target="_blank">/${esc(r.slug)}</a></td><td class="n">${r.ventas}</td><td class="n">${fmt(r.ventas_30d)}</td><td><button class="ghost" data-s="${esc(r.slug)}" data-a="${r.active?0:1}">${r.active?'Activo · suspender':'Suspendido · activar'}</button></td></tr>`).join('');
+  }catch(e){alertMsg(e.message)}
+}
+function alertMsg(t){document.getElementById('msg').textContent=t;if(!document.getElementById('panel').hidden)return;document.getElementById('key').value='';document.getElementById('key').placeholder=t}
+document.getElementById('enter').onclick=()=>{KEY=document.getElementById('key').value;try{sessionStorage.setItem('pk',KEY)}catch(e){}load()};
+document.getElementById('nuevo').addEventListener('submit',async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
+  try{const j=await call('POST','/api/platform/restaurants',fd);document.getElementById('msg').innerHTML='Creado ✓ <a href="'+esc(j.url)+'" target="_blank">'+esc(location.origin+j.url)+'</a>';e.target.reset();load()}catch(err){document.getElementById('msg').textContent=err.message}});
+document.getElementById('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-s]');if(!b)return;await call('PATCH','/api/platform/restaurants/'+encodeURIComponent(b.dataset.s),{active:b.dataset.a==='1'});load()});
+if(KEY)load();
+</script>
+</body>
+</html>
