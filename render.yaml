@@ -1,0 +1,39 @@
+# Blueprint de Render: sitio web POS + base de datos PostgreSQL
+services:
+  - type: web
+    name: pos-restaurantes
+    runtime: node
+    plan: free               # cambiar a starter para que quede siempre encendido
+    region: virginia
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pos-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PLATFORM_KEY
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false          # pégala en el panel de Render al crear
+      - key: AI_MODEL
+        value: claude-sonnet-5-5
+      - key: PLATFORM_NAME
+        value: POS Restaurantes
+      - key: FLORDELI_PIN_ADMIN
+        sync: false          # PIN inicial del admin de Flor de'li (4-8 dígitos)
+      - key: FLORDELI_PIN_OP
+        sync: false          # PIN inicial del operador de Flor de'li
+      - key: NODE_VERSION
+        value: "22"
+
+databases:
+  - name: pos-db
+    plan: free               # cambiar a basic-256mb para producción
+    region: virginia
+    databaseName: pos
+    user: pos
+    ipAllowList: []          # solo accesible desde servicios de Render

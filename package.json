@@ -1,0 +1,24 @@
+{
+  "name": "pos-restaurantes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sistema POS web multi-restaurante con IA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.4",
+    "compression": "^1.7.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
+    "pg": "^8.13.1",
+    "xlsx": "^0.18.5"
+  }
+}
