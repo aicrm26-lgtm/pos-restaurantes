@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import compression from 'compression';
 import { seedDemo } from './seed-demo.js';
+import { starter } from './starter.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -15,6 +16,7 @@ const PLATFORM_KEY = process.env.PLATFORM_KEY || '';
 const AI_KEY = process.env.ANTHROPIC_API_KEY || '';
 const AI_MODEL = process.env.AI_MODEL || 'claude-sonnet-5-5';
 const PLATFORM_NAME = process.env.PLATFORM_NAME || 'POS Restaurantes';
+const BRAND_COLOR = '#1f4d3f'; // un solo color para todos los restaurantes y la página
 
 if (!process.env.DATABASE_URL) { console.error('Falta DATABASE_URL'); process.exit(1); }
 const pool = new pg.Pool({
@@ -119,7 +121,16 @@ app.get('/api/health', wrap(async (req, res) => { await pool.query('select 1'); 
 app.get('/api/r/:slug', wrap(async (req, res) => {
   const r = await pool.query("select name, settings->>'color' as color from restaurants where slug=$1 and active", [req.params.slug]);
   if (!r.rowCount) return res.status(404).json({ error: 'no existe' });
-  res.json({ name: r.rows[0].name, color: r.rows[0].color || null, platform: PLATFORM_NAME });
+  res.json({ name: r.rows[0].name, color: BRAND_COLOR, platform: PLATFORM_NAME });
+}));
+// búsqueda pública por nombre o código (para entrar desde la página de inicio)
+const slugTxt = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+app.get('/api/buscar', wrap(async (req, res) => {
+  const q = slugTxt(req.query.q); if (q.length < 2) return res.json([]);
+  const r = await pool.query('select slug, name from restaurants where active order by created_at');
+  const hits = r.rows.filter(x => slugTxt(x.slug) === q || slugTxt(x.name) === q);
+  const near = hits.length ? hits : r.rows.filter(x => slugTxt(x.name).includes(q) || slugTxt(x.slug).includes(q));
+  res.json(near.slice(0, 8));
 }));
 
 app.post('/api/r/:slug/login', wrap(async (req, res) => {
@@ -517,10 +528,19 @@ app.post('/api/platform/restaurants', platform, wrap(async (req, res) => {
   if (!SLUG_RE.test(slug || '') || RESERVED.has(slug)) return res.status(400).json({ error: 'Código inválido: minúsculas, números y guiones (2-40)' });
   if (!name || !/^\d{4,8}$/.test(pinAdmin || '') || !/^\d{4,8}$/.test(pinOp || '')) return res.status(400).json({ error: 'Nombre y PINs de 4 a 8 dígitos son obligatorios' });
   try {
-    await pool.query('insert into restaurants(slug,name,settings,pin_admin,pin_op) values($1,$2,$3,$4,$5)',
-      [slug, String(name).slice(0, 80), { mesas: Number(mesas) || 8, impo: 8, tipPct: 10 }, hashPin(pinAdmin), hashPin(pinOp)]);
+    const st = starter();
+    await pool.query('insert into restaurants(slug,name,settings,pin_admin,pin_op,menu,inv) values($1,$2,$3,$4,$5,$6,$7)',
+      [slug, String(name).slice(0, 80), { mesas: Number(mesas) || 8, impo: 8, tipPct: 10 }, hashPin(pinAdmin), hashPin(pinOp), st.menu, st.inv]);
   } catch (e) { if (e.code === '23505') return res.status(409).json({ error: 'Ese código ya existe' }); throw e; }
   res.json({ ok: true, url: '/' + slug });
+}));
+app.post('/api/platform/restaurants/:slug/pins', platform, wrap(async (req, res) => {
+  const { pinAdmin, pinOp } = req.body || {};
+  if ((pinAdmin && !/^\d{4,8}$/.test(pinAdmin)) || (pinOp && !/^\d{4,8}$/.test(pinOp)) || (!pinAdmin && !pinOp)) return res.status(400).json({ error: 'PINs de 4 a 8 dígitos' });
+  if (pinAdmin && pinAdmin === pinOp) return res.status(400).json({ error: 'Los PIN deben ser distintos' });
+  const r = await pool.query('update restaurants set pin_admin=coalesce($2,pin_admin), pin_op=coalesce($3,pin_op) where slug=$1', [req.params.slug, pinAdmin ? hashPin(pinAdmin) : null, pinOp ? hashPin(pinOp) : null]);
+  if (!r.rowCount) return res.status(404).json({ error: 'no existe' });
+  res.json({ ok: true });
 }));
 app.patch('/api/platform/restaurants/:slug', platform, wrap(async (req, res) => {
   await pool.query('update restaurants set active=$2 where slug=$1', [req.params.slug, !!req.body.active]); res.json({ ok: true });
@@ -569,8 +589,9 @@ app.post('/api/registro', wrap(async (req, res) => {
   const empresa = { nit, dv: dvNit(nit), tipoPersona, regimen, razonSocial: razon, email, telefono: tel, ciudad, origen: 'registro', registradoEn: new Date().toISOString(), plan: 'prueba', aceptoTerminos: { fecha: new Date().toISOString(), version: LEGAL['{{FECHA_LEGAL}}'], ip: req.ip }, pruebaHasta: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) };
   const impo = regimen === 'no_responsable' ? 0 : 8;
   try {
-    await pool.query('insert into restaurants(slug,name,settings,empresa,pin_admin,pin_op) values($1,$2,$3,$4,$5,$6)',
-      [slug, name, { mesas: Math.max(1, Math.min(80, Number(b.mesas) || 8)), impo, tipPct: 10 }, empresa, hashPin(b.pinAdmin), hashPin(b.pinOp)]);
+    const st = starter();
+    await pool.query('insert into restaurants(slug,name,settings,empresa,pin_admin,pin_op,menu,inv) values($1,$2,$3,$4,$5,$6,$7,$8)',
+      [slug, name, { mesas: Math.max(1, Math.min(80, Number(b.mesas) || 8)), impo, tipPct: 10 }, empresa, hashPin(b.pinAdmin), hashPin(b.pinOp), st.menu, st.inv]);
   } catch (e) { if (e.code === '23505') return res.status(409).json({ error: 'Ese código ya está en uso, elige otro' }); throw e; }
   console.log('Nuevo restaurante registrado:', slug);
   res.json({ ok: true, url: '/' + slug, dv: empresa.dv });
@@ -598,7 +619,7 @@ app.get('/sw.js', (req, res) => res.set({ 'Cache-Control': 'no-cache', 'Service-
 app.get(['/icon-192.png', '/icon-512.png'], (req, res) => res.set('Cache-Control', 'public, max-age=604800').sendFile(path.join(pub, req.path.slice(1))));
 app.get('/manifest/:slug.webmanifest', wrap(async (req, res) => {
   const r = await pool.query("select name, settings->>'color' c from restaurants where slug=$1", [req.params.slug]);
-  const name = r.rows[0]?.name || PLATFORM_NAME, color = r.rows[0]?.c || '#2f4a40';
+  const name = r.rows[0]?.name || PLATFORM_NAME, color = BRAND_COLOR;
   res.set('Content-Type', 'application/manifest+json').json({ name: name + ' · POS', short_name: name.slice(0, 12), start_url: '/' + req.params.slug, scope: '/', display: 'standalone',
     background_color: '#f6f4ef', theme_color: color, lang: 'es-CO', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] });
 }));
