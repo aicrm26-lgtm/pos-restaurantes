@@ -1,0 +1,382 @@
+{
+ "cats": [
+  {
+   "id": "crepes",
+   "name": "Crêpes"
+  },
+  {
+   "id": "bagels",
+   "name": "Bagels"
+  },
+  {
+   "id": "papas",
+   "name": "Papas a la francesa"
+  },
+  {
+   "id": "dulces",
+   "name": "Dulces"
+  }
+ ],
+ "items": [
+  {
+   "id": "cr1",
+   "cat": "crepes",
+   "name": "Crêpe de jamón y queso",
+   "price": 20000,
+   "desc": "Combinación clásica de nuestra mezcla de quesos y jamón",
+   "active": true,
+   "mods": [
+    {
+     "name": "Adiciones",
+     "type": "many",
+     "options": [
+      {
+       "n": "Chantilly",
+       "p": 4000
+      },
+      {
+       "n": "Banano",
+       "p": 4000
+      },
+      {
+       "n": "Fresa",
+       "p": 4000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr2",
+   "cat": "crepes",
+   "name": "Crêpe Vinblanc",
+   "price": 30000,
+   "desc": "Pollo bañado en salsa bechamel de especias reducida en vino blanco y espinaca, con capas de queso",
+   "active": true,
+   "mods": [
+    {
+     "name": "Adiciones",
+     "type": "many",
+     "options": [
+      {
+       "n": "Chantilly",
+       "p": 4000
+      },
+      {
+       "n": "Banano",
+       "p": 4000
+      },
+      {
+       "n": "Fresa",
+       "p": 4000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr3",
+   "cat": "crepes",
+   "name": "Crêpe de Nutella",
+   "price": 16000,
+   "desc": "",
+   "active": true,
+   "mods": [
+    {
+     "name": "Adiciones",
+     "type": "many",
+     "options": [
+      {
+       "n": "Chantilly",
+       "p": 4000
+      },
+      {
+       "n": "Banano",
+       "p": 4000
+      },
+      {
+       "n": "Fresa",
+       "p": 4000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr4",
+   "cat": "crepes",
+   "name": "Crêpe de dulce de leche",
+   "price": 16000,
+   "desc": "",
+   "active": true,
+   "mods": [
+    {
+     "name": "Adiciones",
+     "type": "many",
+     "options": [
+      {
+       "n": "Chantilly",
+       "p": 4000
+      },
+      {
+       "n": "Banano",
+       "p": 4000
+      },
+      {
+       "n": "Fresa",
+       "p": 4000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bg1",
+   "cat": "bagels",
+   "name": "Bagel de la casa",
+   "price": 23000,
+   "desc": "Roast beef, queso cheddar, cebolla caramelizada y queso crema",
+   "active": true,
+   "mods": [
+    {
+     "name": "Salsas extra",
+     "type": "many",
+     "options": [
+      {
+       "n": "Alioli extra",
+       "p": 3000
+      },
+      {
+       "n": "Salsa Flor de'li extra",
+       "p": 3000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bg2",
+   "cat": "bagels",
+   "name": "Bagel Amanecer",
+   "price": 20000,
+   "desc": "Huevo, tocineta y queso crema",
+   "active": true,
+   "mods": [
+    {
+     "name": "Salsas extra",
+     "type": "many",
+     "options": [
+      {
+       "n": "Alioli extra",
+       "p": 3000
+      },
+      {
+       "n": "Salsa Flor de'li extra",
+       "p": 3000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bg3",
+   "cat": "bagels",
+   "name": "Bagel New York",
+   "price": 10000,
+   "desc": "El original",
+   "active": true,
+   "mods": [
+    {
+     "name": "Salsas extra",
+     "type": "many",
+     "options": [
+      {
+       "n": "Alioli extra",
+       "p": 3000
+      },
+      {
+       "n": "Salsa Flor de'li extra",
+       "p": 3000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pp1",
+   "cat": "papas",
+   "name": "Papas al tartufo",
+   "price": 20000,
+   "desc": "Mantequilla de trufa, cebollín fino y queso parmesano",
+   "active": true,
+   "mods": [
+    {
+     "name": "Salsa incluida",
+     "type": "one",
+     "required": true,
+     "options": [
+      {
+       "n": "Alioli",
+       "p": 0
+      },
+      {
+       "n": "Salsa Flor de'li",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "name": "Salsas extra",
+     "type": "many",
+     "options": [
+      {
+       "n": "Alioli extra",
+       "p": 3000
+      },
+      {
+       "n": "Salsa Flor de'li extra",
+       "p": 3000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pp2",
+   "cat": "papas",
+   "name": "Papas de tocino",
+   "price": 24000,
+   "desc": "Salsa de tocino, cebollín fino y trozos crujientes de tocino",
+   "active": true,
+   "mods": [
+    {
+     "name": "Salsa incluida",
+     "type": "one",
+     "required": true,
+     "options": [
+      {
+       "n": "Alioli",
+       "p": 0
+      },
+      {
+       "n": "Salsa Flor de'li",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "name": "Salsas extra",
+     "type": "many",
+     "options": [
+      {
+       "n": "Alioli extra",
+       "p": 3000
+      },
+      {
+       "n": "Salsa Flor de'li extra",
+       "p": 3000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pp3",
+   "cat": "papas",
+   "name": "Papas clásicas",
+   "price": 12000,
+   "desc": "Papas a la francesa clásicas con sal",
+   "active": true,
+   "mods": [
+    {
+     "name": "Salsa incluida",
+     "type": "one",
+     "required": true,
+     "options": [
+      {
+       "n": "Alioli",
+       "p": 0
+      },
+      {
+       "n": "Salsa Flor de'li",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "name": "Salsas extra",
+     "type": "many",
+     "options": [
+      {
+       "n": "Alioli extra",
+       "p": 3000
+      },
+      {
+       "n": "Salsa Flor de'li extra",
+       "p": 3000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dl1",
+   "cat": "dulces",
+   "name": "Brownie de Milo",
+   "price": 9000,
+   "desc": "",
+   "active": true,
+   "mods": []
+  },
+  {
+   "id": "dl2",
+   "cat": "dulces",
+   "name": "Rollos de canela x3",
+   "price": 10000,
+   "desc": "",
+   "active": true,
+   "mods": []
+  },
+  {
+   "id": "dl3",
+   "cat": "dulces",
+   "name": "Galletas",
+   "price": 9000,
+   "desc": "Nutella, Oreo, Milo, Cinnamon, Arequipe o Alfajor",
+   "active": true,
+   "mods": [
+    {
+     "name": "Sabor",
+     "type": "one",
+     "required": true,
+     "options": [
+      {
+       "n": "Nutella",
+       "p": 0
+      },
+      {
+       "n": "Oreo",
+       "p": 0
+      },
+      {
+       "n": "Milo",
+       "p": 0
+      },
+      {
+       "n": "Cinnamon",
+       "p": 0
+      },
+      {
+       "n": "Arequipe",
+       "p": 0
+      },
+      {
+       "n": "Alfajor",
+       "p": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
