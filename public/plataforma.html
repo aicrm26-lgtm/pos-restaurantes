@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Plataforma · Restaurantes</title>
 <style>
-:root{--g:#2f4a40;--paper:#fbf8f2;--line:#e5dccb;--mut:#6b746f;--red:#b4483a}
+:root{--g:#1f4d3f;--paper:#fbf8f2;--line:#e5dccb;--mut:#6b746f;--red:#b4483a}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:#1f2a25}
 header{background:var(--g);color:#fff;padding:16px 22px;font-weight:700;font-size:18px}
 main{max-width:980px;margin:0 auto;padding:22px}
@@ -46,14 +46,15 @@ async function call(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Typ
 async function load(){
   try{const rows=await call('GET','/api/platform/restaurants');
     document.getElementById('keybox').hidden=true;document.getElementById('panel').hidden=false;
-    document.getElementById('list').innerHTML='<tr><th>Restaurante</th><th>NIT</th><th>Contacto</th><th>URL</th><th class="n">Ventas</th><th class="n">Últimos 30 días</th><th>Estado</th></tr>'+rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.empresa&&r.empresa.nit?esc(r.empresa.nit+'-'+r.empresa.dv):'—'}</td><td class="small">${r.empresa&&r.empresa.email?esc(r.empresa.email)+'<br>'+esc(r.empresa.telefono||''):'—'}</td><td><a href="/${esc(r.slug)}" target="_blank">/${esc(r.slug)}</a></td><td class="n">${r.ventas}</td><td class="n">${fmt(r.ventas_30d)}</td><td><button class="ghost" data-s="${esc(r.slug)}" data-a="${r.active?0:1}">${r.active?'Activo · suspender':'Suspendido · activar'}</button></td></tr>`).join('');
+    document.getElementById('list').innerHTML='<tr><th>Restaurante</th><th>NIT</th><th>Contacto</th><th>URL</th><th class="n">Ventas</th><th class="n">Últimos 30 días</th><th>Estado</th></tr>'+rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.empresa&&r.empresa.nit?esc(r.empresa.nit+'-'+r.empresa.dv):'—'}</td><td class="small">${r.empresa&&r.empresa.email?esc(r.empresa.email)+'<br>'+esc(r.empresa.telefono||''):'—'}</td><td><a href="/${esc(r.slug)}" target="_blank">/${esc(r.slug)}</a></td><td class="n">${r.ventas}</td><td class="n">${fmt(r.ventas_30d)}</td><td><button class="ghost" data-s="${esc(r.slug)}" data-a="${r.active?0:1}">${r.active?'Activo · suspender':'Suspendido · activar'}</button> <button class="ghost" data-pins="${esc(r.slug)}">Cambiar PINs</button></td></tr>`).join('');
   }catch(e){alertMsg(e.message)}
 }
 function alertMsg(t){document.getElementById('msg').textContent=t;if(!document.getElementById('panel').hidden)return;document.getElementById('key').value='';document.getElementById('key').placeholder=t}
 document.getElementById('enter').onclick=()=>{KEY=document.getElementById('key').value;try{sessionStorage.setItem('pk',KEY)}catch(e){}load()};
 document.getElementById('nuevo').addEventListener('submit',async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
   try{const j=await call('POST','/api/platform/restaurants',fd);document.getElementById('msg').innerHTML='Creado ✓ <a href="'+esc(j.url)+'" target="_blank">'+esc(location.origin+j.url)+'</a>';e.target.reset();load()}catch(err){document.getElementById('msg').textContent=err.message}});
-document.getElementById('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-s]');if(!b)return;await call('PATCH','/api/platform/restaurants/'+encodeURIComponent(b.dataset.s),{active:b.dataset.a==='1'});load()});
+document.getElementById('list').addEventListener('click',async e=>{const pb=e.target.closest('button[data-pins]');if(pb){const a=prompt('Nuevo PIN de administrador para /'+pb.dataset.pins+' (4-8 dígitos, vacío = no cambiar)')||'';const o=prompt('Nuevo PIN de operador (4-8 dígitos, vacío = no cambiar)')||'';if(!a&&!o)return;try{await call('POST','/api/platform/restaurants/'+encodeURIComponent(pb.dataset.pins)+'/pins',{pinAdmin:a||undefined,pinOp:o||undefined});document.getElementById('msg').textContent='PINs actualizados ✓'}catch(err){document.getElementById('msg').textContent=err.message}return}
+  const b=e.target.closest('button[data-s]');if(!b)return;await call('PATCH','/api/platform/restaurants/'+encodeURIComponent(b.dataset.s),{active:b.dataset.a==='1'});load()});
 if(KEY)load();
 </script>
 </body>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sistema POS</title>
-<meta name="theme-color" content="#2f4a40">
+<meta name="theme-color" content="#1f4d3f">
 <link rel="manifest" id="mf">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--g:#2f4a40;--g2:#3d5c50;--g3:#e4ece7;--cream:#f3ead9;--paper:#fbf8f2;--gold:#a8925e;--gold2:#efe6d0;--ink:#1f2a25;--mut:#6b746f;--line:#e5dccb;--red:#b4483a;--red2:#f8e6e2;--ok:#3f7a52;--ok2:#e3f0e6;--amber:#b7791f;--amber2:#fbf0dc;--r:14px}
+:root{--g:#1f4d3f;--g2:#3d5c50;--g3:#e4ece7;--cream:#f3ead9;--paper:#fbf8f2;--gold:#a8925e;--gold2:#efe6d0;--ink:#1f2a25;--mut:#6b746f;--line:#e5dccb;--red:#b4483a;--red2:#f8e6e2;--ok:#3f7a52;--ok2:#e3f0e6;--amber:#b7791f;--amber2:#fbf0dc;--r:14px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
@@ -668,7 +668,6 @@ function ajustesView(){
   <div><label class="f">Propina sugerida %</label><input class="in" type="number" step="any" name="tipPct" value="${s.tipPct}"></div>
   <div><label class="f">Pedidos que atiende una persona por hora</label><input class="in" type="number" name="capPersona" value="${s.capPersona||8}"></div>
   <div><label class="f">🎯 Meta de ventas diaria</label><input class="in" type="number" name="metaDia" value="${s.metaDia||''}" placeholder="Ej: 1500000"></div>
-  <div><label class="f">Color de la marca</label><div class="row"><div class="colors">${PALETA.map(x=>`<button type="button" style="background:${x}" class="${(s.color||'#2f4a40')===x?'on':''}" data-act="color" data-c="${x}"></button>`).join('')}</div><input type="color" name="color" value="${s.color||'#2f4a40'}" style="width:40px;height:34px;border:0;background:none"></div></div>
   </div></div>
   <div class="card" style="margin-top:14px"><div class="ct"><b>🧾 Datos para el comprobante</b><span class="sp"></span><span class="muted small">aparecen en el ticket</span></div><div class="formgrid">
   <div><label class="f">Razón social</label><input class="in" name="razonSocial" value="${esc(em.razonSocial||'')}"></div>
@@ -715,7 +714,7 @@ const findLine=(o,k)=>o.items.find(l=>l.k===k);
 const A={
   go:d=>{S.view=d.v;if(d.v!=='orden'){S.cur=null;S.draft=null}window.scrollTo(0,0);render(true)},
   pickrole:d=>{S.afterLogin=d.then||null;pinModal(d.r)},
-  team:async()=>{await loadEquipo();const l=S.equipo.filter(e=>e.acceso);if(!l.length){toast('Aún no hay empleados con PIN de acceso. Pídeselo al administrador.');return}
+  team:async()=>{await loadEquipo();const l=S.equipo.filter(e=>e.acceso);if(!l.length){toast('Aún no hay empleados con PIN personal: entra con el PIN general de operador.');S.afterLogin=null;pinModal('op');return}
     openModal(`<h4>¿Quién eres?</h4><p class="muted small">Toca tu nombre</p><div class="rgrid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin-top:10px">${l.map(e=>`<button type="button" class="remp" data-act="teampin" data-id="${esc(e.id)}" style="padding:12px"><span class="av2" style="background:${e.color||'var(--g)'};width:44px;height:44px">${esc(ini(e.name))}</span><b style="font-size:14px">${esc(e.name)}</b><span class="small muted">${esc(e.cargo)}</span></button>`).join('')}</div><button type="button" class="btn ghost" style="width:100%;margin-top:12px" data-act="close">Cancelar</button>`)},
   teampin:d=>pinModal('op',d.id),
   kiosk:async()=>{S.kiosk=true;await loadEquipo();render(true)},
@@ -867,7 +866,7 @@ const toLocalInput=ts=>{if(!ts)return '';const d=new Date(ts);d.setMinutes(d.get
 const scripts={};
 function loadScript(u){return scripts[u]||(scripts[u]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete scripts[u];ko(new Error('No se pudo cargar '+u))};document.head.appendChild(s)}))}
 const LIB={chart:'/vendor/chart.js',xlsx:'/vendor/xlsx.js',jspdf:'/vendor/jspdf.js',autotable:'/vendor/autotable.js'};
-function applyTheme(c){const col=c||(ST&&S.settings&&S.settings.color)||(isFDL()?'#2f4a40':'#2f4a40');document.documentElement.style.setProperty('--g',col)}
+const BRAND_COLOR='#1f4d3f';function applyTheme(){document.documentElement.style.setProperty('--g',BRAND_COLOR)}
 
 /* ================== rangos de fechas ================== */
 function rangeDays(r){

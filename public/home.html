@@ -177,9 +177,13 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 <script>
 document.getElementById('y').textContent=new Date().getFullYear();
 document.getElementById('go').addEventListener('submit',async e=>{
-  e.preventDefault();const c=document.getElementById('code').value.trim().toLowerCase().replace(/\s+/g,'');
-  if(!c)return;const r=await fetch('/api/r/'+encodeURIComponent(c));
-  if(r.ok)location.href='/'+encodeURIComponent(c);else document.getElementById('err').textContent='No encontramos ese restaurante.';
+  e.preventDefault();  const raw=document.getElementById('code').value.trim(),err=document.getElementById('err');err.textContent='';if(!raw)return;
+  const slug=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  if(slug){const r=await fetch('/api/r/'+encodeURIComponent(slug));if(r.ok){location.href='/'+slug;return}}
+  const l=await fetch('/api/buscar?q='+encodeURIComponent(raw)).then(r=>r.json()).catch(()=>[]);
+  if(l.length===1){location.href='/'+l[0].slug;return}
+  if(l.length){err.innerHTML='¿Cuál es el tuyo? '+l.map(x=>'<a href="/'+x.slug+'" style="color:inherit;font-weight:700;text-decoration:underline">'+x.name.replace(/[<>&]/g,'')+'</a>').join(' · ');return}
+  err.textContent='No encontramos ese restaurante. Escribe el código que elegiste al registrarte (ej: flordeli).';
 });
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
